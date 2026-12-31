@@ -203,3 +203,18 @@ fn read_ahead_keeps_verified_mips_across_eviction() -> anyhow::Result<()> {
     assert_eq!(plan.ahead.as_deref(), Some(bytes.as_slice()));
     Ok(())
 }
+
+#[test]
+fn validation_cannot_cache_gpu_results() -> anyhow::Result<()> {
+    for shaders in [false, true] {
+        let r = pollster::block_on(Renderer::create(
+            crate::DeviceNeeds::ALL,
+            crate::DeviceMode::Noop(crate::NoopWork::Check { shaders }),
+        ))?;
+        assert!(r.gpu_result_cache().is_none());
+        assert!(Codec::new(&r)
+            .plan(blake3::hash(b"image"), true, ImageAlpha::Data, 128, 128)
+            .is_none());
+    }
+    Ok(())
+}

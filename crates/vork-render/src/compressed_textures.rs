@@ -226,7 +226,7 @@ impl Codec {
             .contains(wgpu::Features::TEXTURE_COMPRESSION_BC);
         Self {
             cache: r.disk_cache.clone(),
-            largest: if samples {
+            largest: if samples && r.gpu_result_cache().is_some() {
                 crate::gpu_bc7::largest(r)
             } else {
                 0
@@ -280,7 +280,7 @@ impl Codec {
         key.update(format!("{format:?}").as_bytes());
         key.update(&w.to_le_bytes());
         key.update(&h.to_le_bytes());
-        let path = self.cache.path("compressed-texture", 3, key.finalize());
+        let path = self.cache.path("compressed-texture", 4, key.finalize());
         Some(Plan {
             ahead: None,
             path,

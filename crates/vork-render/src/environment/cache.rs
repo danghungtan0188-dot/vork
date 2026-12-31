@@ -3,7 +3,7 @@
 use super::*;
 
 pub(super) fn path(
-    r: &Renderer,
+    store: &disk_cache::Store,
     hash: blake3::Hash,
 ) -> PathBuf {
     let mut key=blake3::Hasher::new();key.update(hash.as_bytes());
@@ -16,7 +16,7 @@ pub(super) fn path(
     for size in crate::constants::DIFFUSE_SIZE {
         key.update(&size.to_le_bytes());
     }
-    r.disk_cache.path("hdr-filtered", 9, key.finalize())
+    store.path("hdr-filtered", 10, key.finalize())
 }
 
 pub(super) struct Filtered {

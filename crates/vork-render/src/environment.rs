@@ -253,8 +253,10 @@ impl Environment {
             let material=e.material.as_ref().context("environment radiance material")?;
             let (baked,installed)=environment_program::install_source_in(r,scene,material,base,opened)?;
             primary=baked.primary;program=installed;
-            if !primary.as_ref().is_some_and(|p|p.spatial) {
-                let path=cache::path(r,baked.identity);filtered=cache::Filtered::read(&path);filtered_path=Some(path);
+            if !primary.as_ref().is_some_and(|p|p.spatial)
+                && let Some(store) = r.gpu_result_cache()
+            {
+                let path=cache::path(store,baked.identity);filtered=cache::Filtered::read(&path);filtered_path=Some(path);
             }
             baked.texture
         } else {

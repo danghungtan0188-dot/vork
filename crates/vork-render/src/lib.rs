@@ -3303,6 +3303,12 @@ impl Renderer {
         self.mode.noop()
     }
 
+    /// Noop accepts submissions and completes mappings without running shaders.
+    /// Its readbacks must never supply persistent GPU results.
+    fn gpu_result_cache(&self) -> Option<&disk_cache::Store> {
+        (!self.noop()).then_some(&self.disk_cache)
+    }
+
     fn check_only(&self) -> bool {
         matches!(self.mode, DeviceMode::Noop(NoopWork::Check { shaders: false } | NoopWork::Recipes))
     }

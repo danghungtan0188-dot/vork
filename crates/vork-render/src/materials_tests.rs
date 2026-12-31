@@ -1717,11 +1717,14 @@
     }
 
     #[test]
+    #[ignore = "requires supported GPU and pinned Slang; set VORK_GPU_TESTS=1"]
     fn compressed_texture_cache_probes_once_on_miss_and_skips_decode_on_hit() -> Result<()> {
-        let mut renderer = pollster::block_on(Renderer::create(
-            crate::DeviceNeeds::ALL,
-            crate::DeviceMode::Noop(crate::NoopWork::Compile),
-        ))?;
+        let mut renderer = crate::test_renderer()?;
+        if !renderer.device.features().contains(wgpu::Features::TEXTURE_COMPRESSION_BC)
+            || renderer.adapter_info.device_type == wgpu::DeviceType::Cpu
+        {
+            return Ok(());
+        }
         let root = tempfile::tempdir()?;
         let cache_dir = root.path().join("cache");
         renderer.disk_cache = disk_cache::Store::for_test(cache_dir.clone());

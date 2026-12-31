@@ -24,7 +24,12 @@ pub(super) fn initialize(
     mut encode: impl FnMut(&mut wgpu::CommandEncoder, std::ops::Range<u32>, Option<wgpu::ComputePassTimestampWrites<'_>>),
 ) -> Result<(wgpu::SubmissionIndex, [u32; 2])> {
     let regions = [0..crate::constants::BRDF_SIZE, crate::constants::BRDF_SIZE..crate::constants::BRDF_HEIGHT];
-    let path = r.disk_cache.path("brdf-band-rows", CACHE_VERSION, blake3::hash(FILTER_SHADER.as_bytes()));
+    let Some(store) = r.gpu_result_cache() else {
+        // Validate the full dispatch without timing the no-op device.
+        let rows = regions.map(|range| range.end - range.start);
+        return Ok((publish(r, &mut encode, rows)?, rows));
+    };
+    let path = store.path("brdf-band-rows", CACHE_VERSION, blake3::hash(FILTER_SHADER.as_bytes()));
     let cached = disk_cache::read(&path)
         .and_then(|bytes| serde_json::from_slice::<[u32; 2]>(&bytes).ok())
         .filter(|rows| rows.iter().zip(&regions).all(|(rows, range)| {
