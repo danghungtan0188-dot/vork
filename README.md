@@ -23,6 +23,19 @@ Against each competitor’s fastest measured settings, vork exported fastest on 
 - [Million-bird skim timings and Blender projections](benchmarks/birds/README.md)
 - [2D exports vs Remotion, HyperFrames and fframes](benchmarks/vs-2d/README.md)
 
+## Use vork in Blender
+
+Choose vork as your render engine in Blender 5.2 LTS or 5.3 for stills and image sequences.
+This is an early version. Try one frame before rendering a film.
+
+![Dusk, rendered with vork from Blender](https://raw.githubusercontent.com/voyager-so/vork-blender/main/docs/dusk.png)
+
+1. Download [vork_blender.zip](https://github.com/voyager-so/vork-blender/releases/latest/download/vork_blender.zip) and leave it zipped.
+2. In **Edit → Preferences → Add-ons**, choose **Install from Disk**, select the ZIP and enable **vork**.
+3. In **Render Properties**, choose **vork** as the render engine and click **Install vork for this user**.
+
+[Requirements, first render and limitations](https://github.com/voyager-so/vork-blender)
+
 ## Why vork
 
 - **Built for the agent loop.** The agent writes the scene, renders, looks at
